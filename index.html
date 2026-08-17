@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Mali:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Mali', "Comic Sans MS", cursive;
+        }
+
+        .stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-repeat: repeat;
+        }
+
+        .stage.active {
+            display: flex;
+        }
+
+        .btn {
+            background-color: white;
+            border: 3px solid #2b2b2b;
+            border-radius: 50px;
+            padding: 10px 32px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2b2b2b;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin-top: 15px;
+            user-select: none;
+            box-shadow: 0 4px 0 #2b2b2b;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #2b2b2b;
+        }
+
+        /* --- BACKGROUND TILES --- */
+        #stage1, #stage2 {
+            background-color: #aee2ff;
+            background-image: url('star-bg.jpg');
+            background-size: 320px auto;
+        }
+
+        #stage3, #stage4 {
+            background-color: #d8f1ff;
+            background-image: url('pochacco-dots.jpg');
+            background-size: 300px auto;
+        }
+
+        #stage5 {
+            background-color: #fff0f3;
+            background-image: url('cherry-bg.jpg');
+            background-size: 320px auto;
+        }
+
+        /* --- STAGE IMAGES --- */
+        #img-stage-1 {
+            width: 190px;
+            height: auto;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite ease-in-out;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+        }
+
+        #img-stage-2 {
+            width: 220px;
+            height: auto;
+            animation: bounce 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+        }
+
+        /* --- BOX CONTAINER & ITEMS --- */
+        .box-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #2b2b2b;
+            border-radius: 30px;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+        }
+
+        .gift-box-img {
+            width: 230px;
+            height: auto;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.06));
+        }
+
+        #cake-btn {
+            position: absolute;
+            width: 170px;
+            height: auto;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+        }
+
+        #cake-btn:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        #toy-img {
+            position: absolute;
+            width: 150px;
+            height: auto;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            animation: bounce 2s infinite ease-in-out;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+        }
+
+        #stage5-letter {
+            width: 280px;
+            height: auto;
+            margin-bottom: 20px;
+            animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.1));
+        }
+
+        #wishes-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .letter-text-box {
+            background: white;
+            border: 3px solid #2b2b2b;
+            border-radius: 20px;
+            padding: 20px 25px;
+            max-width: 380px;
+            margin: 0 15px 15px 15px;
+            box-shadow: 0 6px 0 #2b2b2b;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* --- TYPING & ANIMATIONS --- */
+        .typing-text {
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 0 auto 20px auto;
+            letter-spacing: .08em;
+            animation: typing 2s steps(30, end);
+            color: #2b2b2b;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #stage1 h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        #stage2 h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STAGE 1 -->
+    <div id="stage1" class="stage active">
+        <h1 class="typing-text">Happy Birthday! 🐾</h1>
+        <img src="pochacco-welcome.png" id="img-stage-1" alt="Pochacco Welcome">
+        <button class="btn" onclick="goToStage(2)">next :3</button>
+    </div>
+
+    <!-- STAGE 2 -->
+    <div id="stage2" class="stage">
+        <h2 class="typing-text" style="animation-delay: 0.2s;">i have a surprise for you,<br>wanna see it?</h2>
+        <div class="button-container">
+            <button class="btn" onclick="goToStage(3)">yes!! ✨</button>
+            <button class="btn" onclick="alert('You have no choice! :3')">no thanks.</button>
+        </div>
+        <img src="pochacco-happy.png" id="img-stage-2" alt="Pochacco Happy">
+    </div>
+
+    <!-- STAGE 3 -->
+    <div id="stage3" class="stage">
+        <h3 style="margin-bottom: 20px; font-size: 1.5rem;">Tap the cake to open! 🎂</h3>
+        <div class="box-container">
+            <img src="gift-box-stage3.png" class="gift-box-img" alt="Gift Box">
+            <img src="pochacco-cake.png" id="cake-btn" onclick="goToStage(4)" alt="Cake Button">
+        </div>
+    </div>
+
+    <!-- STAGE 4 -->
+    <div id="stage4" class="stage">
+        <h3 style="margin-bottom: 20px; font-size: 1.5rem;">Yay! It's Pochacco! 🐶</h3>
+        <div class="box-container">
+            <img src="gift-box-stage3.png" class="gift-box-img" alt="Gift Box">
+            <img src="pochacco-toy.png" id="toy-img" alt="Pochacco Toy">
+            <button class="btn" id="wishes-btn" onclick="goToStage(5)">my wishes 💌</button>
+        </div>
+    </div>
+
+    <!-- STAGE 5 -->
+    <div id="stage5" class="stage">
+        <img src="pochacco-letter.png" id="stage5-letter" alt="Birthday Letter">
+        <div class="letter-text-box">
+            <b>Happy Birthday to You! 💖</b><br>
+            ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ยิ้มเยอะๆ ในทุกๆ วันนะคับ ขอให้ปีนี้ใจดีกับเธอมากๆ นะ!
+        </div>
+        <button class="btn" onclick="goToStage(1)">play again 🔁</button>
+    </div>
+
+    <script>
+        function goToStage(stageNumber) {
+            document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+            
+            const nextStage = document.getElementById('stage' + stageNumber);
+            if (nextStage) {
+                nextStage.classList.add('active');
+            }
+
+            if (stageNumber === 2) {
+                const text = nextStage.querySelector('h2');
+                if (text) {
+                    text.style.animation = 'none';
+                    text.offsetHeight;
+                    text.style.animation = 'typing 2.5s steps(40, end)';
+                }
+            }
+
+            if (stageNumber === 4) {
+                triggerConfetti();
+            }
+        }
+
+        function triggerConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 999 };
+
+            var random = function(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
